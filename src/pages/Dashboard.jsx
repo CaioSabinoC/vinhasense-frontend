@@ -144,7 +144,7 @@ export default function Dashboard(){
 
       <div className="card mt">
         <div className="row between"><h2>Últimos alertas</h2><Link to="/alertas" className="btn sm">Ver todos</Link></div>
-        {alertas.length===0 && <div className="empty">Tudo dentro das faixas que você definiu. 🍇</div>}
+        {alertas.length===0 && <div className="empty">Tudo dentro das faixas que você definiu.</div>}
         {alertas.slice(0,4).map(a=>(
           <div className="list-item" key={a.id}>
             <i className={`dot ${a.level}`}/>

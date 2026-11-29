@@ -20,7 +20,7 @@ export default function Alerts(){
       <ErrorBanner error={error} onRetry={reload}/>
       <div className="card">
         {loading&&<div className="skeleton" style={{height:60}}/>}
-        {!loading&&shown.length===0&&<div className="empty">Nenhum alerta neste filtro. 🍇</div>}
+        {!loading&&shown.length===0&&<div className="empty">Nenhum alerta neste filtro.</div>}
         {shown.map(a=>(
           <div className="list-item" key={a.id}>
             <i className={`dot ${a.level}`}/>
