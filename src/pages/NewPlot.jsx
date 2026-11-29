@@ -38,7 +38,7 @@ export default function NewPlot(){
         <div className="field"><label htmlFor="c">Sensor da safra</label>
           <select id="c" className="input" value={f.canalId} onChange={e=>set('canalId',e.target.value)}>
             <option value="">Todos os meus sensores</option>
-            {dispositivos.map(d=><option key={d._id} value={d.canalId}>{d.nome} (canal {d.canalId})</option>)}
+            {dispositivos.map(d=><option key={d._id} value={d.canalId}>{d.nome} (canal {d.canalId}){d.papel==="membro"?" · compartilhado":""}</option>)}
           </select></div>
         {err&&<p className="form-err" role="alert">{err}</p>}
         <div className="row between">

@@ -147,3 +147,25 @@ tbody tr.click{cursor:pointer} tbody tr.click:hover{background:var(--maroon-50)}
 .cta-card{text-align:center;padding:34px 18px}
 .cta-card p{max-width:460px;margin:8px auto 16px;color:var(--muted)}
 .dot.ok,.dot.warn,.dot.crit,.dot.off{margin-top:6px}
+
+/* Previsão de colheita em destaque */
+.hero-forecast{background:linear-gradient(135deg,var(--maroon-700),var(--maroon-900));color:#fff;border:0;padding:24px}
+.hero-forecast .eyebrow{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+.hero-forecast .total{font-family:Fraunces,serif;font-size:56px;line-height:1.05;font-weight:700;margin:6px 0 2px;letter-spacing:-.02em}
+.hero-forecast .total small{font-size:24px;font-weight:600;opacity:.8;margin-left:6px}
+.hero-forecast .meta{opacity:.85;font-size:14.5px}
+.fc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:20px}
+.fc-card{display:block;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:14px;color:#fff}
+.fc-card:hover{background:rgba(255,255,255,.16)}
+.fc-card .kg{font-size:28px;font-weight:700;letter-spacing:-.01em;margin:6px 0 2px}
+.fc-card .kg small{font-size:14px;font-weight:600;opacity:.8;margin-left:3px}
+.fc-card .nm{font-weight:600}
+.fc-card .sm{font-size:13px;opacity:.85}
+.fc-card .share{height:6px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden;margin:8px 0 6px}
+.fc-card .share i{display:block;height:100%;background:#fff;border-radius:4px}
+.hero-forecast .conf{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;background:rgba(255,255,255,.18)}
+.hero-forecast .conf.baixa{background:#FBEFD5;color:#8a5a12}
+@media (max-width:760px){.hero-forecast .total{font-size:42px}.hero-forecast{padding:18px}}
+@media print{.sidebar,.tabs-mobile,.install-bar,.topbar .tools{display:none!important}.app{display:block}.main{padding:0}}
+.steps-list{margin:0 0 8px;padding-left:20px;display:grid;gap:10px}
+.steps-list li{line-height:1.9}

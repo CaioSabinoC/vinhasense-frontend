@@ -3,11 +3,11 @@ import { Link, useNavigate } from 'react-router-dom'
 import { LayoutGrid, Rows3, Plus } from 'lucide-react'
 import { Header, Chip, ErrorBanner } from '../components/ui.jsx'
 import { Spark } from '../components/Charts.jsx'
-import { Onboarding } from './Dashboard.jsx'
+import { Onboarding, FiltroVariedade } from './Dashboard.jsx'
 import { useData } from '../data.jsx'
 import { useSerie } from '../lib/hooks.js'
 import { useThresholds } from '../settings.jsx'
-import { fmt, fmtKg, fmtDate, timeAgo, leituraDaSafra, statusDaSafra, canaisDaSafra } from '../lib/derive.js'
+import { fmt, fmtKg, fmtDate, timeAgo, leituraDaSafra, statusDaSafra, canaisDaSafra, mesmaVariedade } from '../lib/derive.js'
 
 function PlotSpark({ canalId }){
   const { rows } = useSerie(canalId, '24h')
@@ -19,14 +19,16 @@ export default function Plots(){
   const [view,setView]=useState('cards')
   const nav=useNavigate()
   const { th } = useThresholds()
-  const { safras, dispositivos, ultimas, loading, error, reload } = useData()
+  const { safras: todas, dispositivos, ultimas, loading, error, reload, variedade, setVariedade } = useData()
+  const safras = todas.filter(s=>mesmaVariedade(s,variedade))
   const info = s => {
     const l = leituraDaSafra(s,dispositivos,ultimas)
     return { l, st: statusDaSafra(s,dispositivos,ultimas,th), n: dispositivos.filter(d=>canaisDaSafra(s,dispositivos).includes(d.canalId)).length, kg: s.previsao?.kgEstimado ?? s.previsao?.kgReal }
   }
   return (
     <>
-      <Header title="Safras" sub={loading?'Carregando…':`${safras.length} safra(s) cadastrada(s)`}>
+      <Header title="Safras" sub={loading?'Carregando…':`${safras.length} safra(s)${variedade?` de ${variedade}`:' cadastrada(s)'}`}>
+        <FiltroVariedade safras={todas} value={variedade} onChange={setVariedade}/>
         <div className="seg">
           <button className={view==='cards'?'on':''} onClick={()=>setView('cards')} aria-label="Cartões"><LayoutGrid size={16}/></button>
           <button className={view==='table'?'on':''} onClick={()=>setView('table')} aria-label="Tabela"><Rows3 size={16}/></button>
@@ -35,7 +37,7 @@ export default function Plots(){
         <Link to="/safras/nova" className="btn primary"><Plus size={18}/>Nova safra</Link>
       </Header>
       <ErrorBanner error={error} onRetry={reload}/>
-      {!loading && safras.length===0 && <Onboarding semSensor={dispositivos.length===0} semSafra={dispositivos.length>0}/>}
+      {!loading && todas.length===0 && <Onboarding semSensor={dispositivos.length===0} semSafra={dispositivos.length>0}/>}
       {view==='cards'?(
         <div className="grid g3">
           {safras.map(s=>{ const {l,st,n,kg}=info(s); return (

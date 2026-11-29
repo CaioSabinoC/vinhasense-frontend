@@ -29,9 +29,11 @@ Todos os dados vêm do banco (MongoDB) por meio da API; não há dados fictício
 - Login real em 2 etapas (senha + código de app autenticador), criação de conta com QR Code e códigos de recuperação.
 - Cadastro de sensores (canal do ThingSpeak) com teste de conexão e status online/offline.
 - Cadastro e encerramento de safras; previsão de colheita calculada pelo servidor.
-- Dashboard com umidade do solo, temperatura e umidade do ar atuais e históricos (24h, 7d, 30d).
+- Dashboard com a **previsão de colheita em destaque** (total em kg, colheita mais próxima e kg por safra) e **filtro por tipo de uva**; abaixo, umidade do solo, temperatura, umidade do ar e históricos (24h, 7d, 30d).
+- Sensores compartilhados: o proprietário libera o sensor para outros usuários pelo e-mail; um sensor pode monitorar várias safras.
+- Calibração guiada do sensor de solo (capturar ponto seco e molhado) ou por valores informados, com opção de recalcular o histórico.
 - Alertas calculados em tempo real a partir das leituras e das faixas definidas pelo produtor.
-- Relatórios com exportação em CSV e impressão em PDF.
+- Relatórios com período personalizado (as faixas 24h/7d/30d são só sugestões), exportação em CSV e impressão em PDF.
 
 > A temperatura exibida é a do sensor DHT11 (ar). O sistema não mede temperatura do solo.
 
@@ -52,11 +54,13 @@ O frontend consome a API REST usando `fetch()` com o caminho-base `/api` (config
 | POST | `/api/auth/registrar`, `/auth/login` | Etapa 1 (senha) |
 | POST | `/api/auth/otp/confirmar`, `/auth/otp/verificar` | Etapa 2 (OTP / recuperação) |
 | GET/POST/PATCH | `/api/dispositivos` | Sensores |
+| POST/DELETE | `/api/dispositivos/:id/membros` | Compartilhar sensor |
+| PUT/POST/DELETE | `/api/dispositivos/:id/calibracao` | Calibração do sensor de solo |
 | GET | `/api/leituras/ultimas` | Última leitura de cada sensor |
 | GET | `/api/leituras/serie` | Série por hora/dia para gráficos |
 | GET | `/api/leituras` | Leituras brutas (últimas 50 do sensor) |
 | GET/POST | `/api/safras`, `/safras/painel` | Safras com previsão |
-| PATCH | `/api/safras/:id/encerrar` | Encerrar safra |
+| PATCH | `/api/safras/:id`, `/safras/:id/encerrar` | Editar (inclui o sensor) e encerrar safra |
 | GET | `/api/safras/:id/previsao`, `/previsoes` | Registrar e listar previsões |
 
 O backend responde com e sem o prefixo `/api`, então o Nginx pode encaminhar `/api/` com ou sem remover o prefixo.

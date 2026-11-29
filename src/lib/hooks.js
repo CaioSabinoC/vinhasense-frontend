@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from './api.js'
-import { RANGES, paraGrafico } from './derive.js'
+import { RANGES, paraGrafico, rotuloPeriodo, inicioDoDia, fimDoDia } from './derive.js'
 
 // Executa uma chamada assíncrona e acompanha loading/erro. `deps` refaz a chamada; `interval` atualiza sozinho.
 export function useAsync(fn, deps, { interval } = {}) {
@@ -41,5 +41,19 @@ export function useSerie(canalId, range) {
     })
     return paraGrafico(linhas, range)
   }, [canalId, range], { interval: 5 * 60 * 1000 })
+  return { rows: data || [], error, loading }
+}
+
+// Série de um período livre (datas AAAA-MM-DD, horário de Recife). Até 7 dias sai por hora; acima disso, por dia.
+export function useSerieIntervalo(canalId, de, ate) {
+  const valido = !!de && !!ate && de <= ate
+  const { data, error, loading } = useAsync(async () => {
+    if (!valido) return []
+    const inicio = inicioDoDia(de), fim = fimDoDia(ate)
+    const span = fim - inicio
+    const bucket = span > 7 * 24 * 3600e3 ? 'dia' : 'hora' // o servidor também força 'dia' acima de 31 dias
+    const linhas = await api('/leituras/serie', { query: { canalId, inicio: inicio.toISOString(), fim: fim.toISOString(), bucket } })
+    return paraGrafico(linhas, null, t => rotuloPeriodo(t, span, bucket))
+  }, [canalId, de, ate])
   return { rows: data || [], error, loading }
 }
