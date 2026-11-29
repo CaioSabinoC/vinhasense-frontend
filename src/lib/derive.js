@@ -32,6 +32,15 @@ export const deviceStatus = (d, leitura, now) => (deviceOnline(d, leitura, now) 
 export const canaisDaSafra = (safra, dispositivos) =>
   safra.canalId ? [safra.canalId] : dispositivos.map(d => d.canalId)
 
+// Variedades (tipo de uva) cadastradas, sem repetir por diferença de maiúsculas
+export function variedadesDe(safras) {
+  const mapa = new Map()
+  safras.forEach(s => { const k = (s.variedade || '').trim().toLowerCase(); if (k && !mapa.has(k)) mapa.set(k, s.variedade.trim()) })
+  return [...mapa.values()].sort((a, b) => a.localeCompare(b, 'pt-BR'))
+}
+export const mesmaVariedade = (safra, filtro) => !filtro || (safra.variedade || '').trim().toLowerCase() === filtro.trim().toLowerCase()
+export const canaisDeSafras = (safras, dispositivos) => [...new Set(safras.flatMap(s => canaisDaSafra(s, dispositivos)))]
+
 // Leitura mais recente entre os canais da safra
 export function leituraDaSafra(safra, dispositivos, ultimas) {
   const canais = canaisDaSafra(safra, dispositivos)
@@ -97,8 +106,20 @@ export function rotulo(date, range) {
   return fmtDia.format(d)
 }
 
-// Converte as linhas da API em pontos do gráfico
-export const paraGrafico = (linhas, range) => linhas.map(l => ({
-  ts: l.t, t: rotulo(l.t, range),
+// Período livre (relatórios): o rótulo depende do tamanho do período e do agrupamento
+export function rotuloPeriodo(date, spanMs, bucket) {
+  const d = new Date(date)
+  if (bucket === 'dia') return fmtDia.format(d)
+  return spanMs <= 36 * 3600e3 ? `${fmtHora.format(d)}h` : fmtDiaHora.format(d).replace(', ', ' ').replace(/(\d+)$/, '$1h')
+}
+
+// Converte as linhas da API em pontos do gráfico. `rotuloFn` permite rótulos de período livre.
+export const paraGrafico = (linhas, range, rotuloFn) => linhas.map(l => ({
+  ts: l.t, t: rotuloFn ? rotuloFn(l.t) : rotulo(l.t, range),
   moisture: l.umidadeSolo, temp: l.temperatura, air: l.umidadeAr,
 }))
+
+// Dia (AAAA-MM-DD) em horário de Recife (UTC-3, sem horário de verão) -> instante ISO
+export const inicioDoDia = d => new Date(`${d}T00:00:00-03:00`)
+export const fimDoDia = d => new Date(`${d}T23:59:59.999-03:00`)
+export const diaDeRecife = (date = new Date()) => new Date(date).toLocaleDateString('sv-SE', { timeZone: 'America/Recife' })

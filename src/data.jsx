@@ -9,6 +9,7 @@ export const useData = () => useContext(Ctx)
 const REFRESH_MS = 60 * 1000
 
 export function DataProvider({ children }) {
+  const [variedade, setVariedade] = useState('') // filtro por tipo de uva ('' = todas)
   const [state, setState] = useState({ safras: [], dispositivos: [], ultimas: {}, loading: true, error: null, syncedAt: null })
   const alive = useRef(true)
   useEffect(() => () => { alive.current = false }, [])
@@ -34,5 +35,5 @@ export function DataProvider({ children }) {
     return () => clearInterval(t)
   }, [reload])
 
-  return <Ctx.Provider value={{ ...state, reload }}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={{ ...state, reload, variedade, setVariedade }}>{children}</Ctx.Provider>
 }
