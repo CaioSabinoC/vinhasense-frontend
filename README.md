@@ -77,7 +77,7 @@ O backend responde com e sem o prefixo `/api`, então o Nginx pode encaminhar `/
 Clone o repositório:
 
 ```bash
-git clone https://github.com/Thauan-rgb/front-end-vinhasense.git
+git clone https://github.com/CaioSabinoC/vinhasense-frontend
 ```
 
 Acesse a pasta:
